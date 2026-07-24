@@ -1,0 +1,16 @@
+<h2>Lista de Productos</h2>
+
+<div class="product-list">
+    {{#each products}}
+    <div class="product-card">
+        <h3>{{this.title}}</h3>
+        <p><strong>Descripción:</strong> {{this.description}}</p>
+        <p><strong>Precio:</strong> ${{this.price}}</p>
+        <p><strong>Categoría:</strong> {{this.category}}</p>
+        <p><strong>Código:</strong> {{this.code}}</p>
+        <p><strong>Stock:</strong> {{this.stock}} unidades</p>
+    </div>
+    {{else}}
+    <p>No hay productos disponibles por el momento.</p>
+    {{/each}}
+</div>

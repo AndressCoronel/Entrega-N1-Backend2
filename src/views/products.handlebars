@@ -1,0 +1,101 @@
+<div>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2>Catálogo de Productos</h2>
+        <div>
+            <!-- Botón para ver el carrito actual -->
+            <button id="viewCartBtn" style="background-color: #007bff;">Ver mi Carrito 🛒</button>
+        </div>
+    </div>
+
+    <!-- Lista de Productos -->
+    <div class="product-list">
+        {{#each products}}
+        <div class="product-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+                <h3>{{this.title}}</h3>
+                <p><strong>Categoría:</strong> {{this.category}}</p>
+                <p style="color: #28a745; font-size: 1.2rem; font-weight: bold;">Precio: ${{this.price}}</p>
+                <p><strong>Stock:</strong> {{this.stock}} unidades</p>
+            </div>
+            <div style="margin-top: 15px; display: flex; flex-direction: column; gap: 8px;">
+                <a href="/products/{{this._id}}" class="detail-link" style="text-align: center; padding: 8px; background-color: #6c757d; color: white; text-decoration: none; border-radius: 4px; font-weight: bold; font-size: 0.9rem;">Ver Detalles</a>
+                <button onclick="addToCart('{{this._id}}')" style="width: 100%; font-weight: bold;">Agregar al Carrito ➕</button>
+            </div>
+        </div>
+        {{else}}
+        <p>No se encontraron productos en esta página.</p>
+        {{/each}}
+    </div>
+
+    <!-- Paginación -->
+    <div style="margin-top: 30px; display: flex; justify-content: center; align-items: center; gap: 15px;">
+        {{#if hasPrevPage}}
+        <a href="{{prevLink}}" style="padding: 8px 16px; background-color: #333; color: white; text-decoration: none; border-radius: 4px; font-weight: bold;">Anterior</a>
+        {{else}}
+        <span style="padding: 8px 16px; background-color: #ccc; color: #666; border-radius: 4px; cursor: not-allowed;">Anterior</span>
+        {{/if}}
+
+        <span style="font-weight: bold; font-size: 1.1rem;">Página {{page}} de {{totalPages}}</span>
+
+        {{#if hasNextPage}}
+        <a href="{{nextLink}}" style="padding: 8px 16px; background-color: #333; color: white; text-decoration: none; border-radius: 4px; font-weight: bold;">Siguiente</a>
+        {{else}}
+        <span style="padding: 8px 16px; background-color: #ccc; color: #666; border-radius: 4px; cursor: not-allowed;">Siguiente</span>
+        {{/if}}
+    </div>
+</div>
+
+<script>
+    // Obtener o crear un carrito en localStorage
+    async function getOrCreateCartId() {
+        let cartId = localStorage.getItem('cartId');
+        if (!cartId) {
+            try {
+                const response = await fetch('/api/carts', { method: 'POST' });
+                const data = await response.json();
+                if (data.status === 'success') {
+                    cartId = data.payload._id;
+                    localStorage.setItem('cartId', cartId);
+                }
+            } catch (error) {
+                console.error('Error al crear el carrito:', error);
+            }
+        }
+        return cartId;
+    }
+
+    // Agregar producto al carrito
+    async function addToCart(productId) {
+        const cartId = await getOrCreateCartId();
+        if (!cartId) {
+            alert('No se pudo obtener o crear un carrito.');
+            return;
+        }
+
+        try {
+            const response = await fetch(`/api/carts/${cartId}/products/${productId}`, {
+                method: 'POST'
+            });
+            const data = await response.json();
+
+            if (data.status === 'success') {
+                alert('¡Producto agregado al carrito con éxito!');
+            } else {
+                alert('Error al agregar el producto: ' + data.error);
+            }
+        } catch (error) {
+            console.error('Error al agregar al carrito:', error);
+            alert('Error al conectar con el servidor.');
+        }
+    }
+
+    // Redireccionar al carrito actual
+    document.getElementById('viewCartBtn').addEventListener('click', async () => {
+        const cartId = await getOrCreateCartId();
+        if (cartId) {
+            window.location.href = `/carts/${cartId}`;
+        } else {
+            alert('No hay un carrito activo.');
+        }
+    });
+</script>

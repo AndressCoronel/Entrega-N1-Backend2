@@ -1,0 +1,32 @@
+<div>
+    <h2>Productos en Tiempo Real</h2>
+
+    <div class="form-container">
+        <h3>Agregar nuevo producto</h3>
+        <form id="productForm">
+            <input type="text" id="title" placeholder="Título" required>
+            <input type="text" id="description" placeholder="Descripción" required>
+            <input type="number" id="price" placeholder="Precio" required>
+            <input type="text" id="code" placeholder="Código" required>
+            <input type="number" id="stock" placeholder="Stock" required>
+            <input type="text" id="category" placeholder="Categoría" required>
+            <button type="submit">Agregar Producto</button>
+        </form>
+    </div>
+
+    <div class="form-container">
+        <h3>Eliminar producto</h3>
+        <form id="deleteForm">
+            <input type="text" id="deleteId" placeholder="ID (MongoDB) del producto a eliminar" required>
+            <button type="submit" class="delete-btn">Eliminar Producto</button>
+        </form>
+    </div>
+
+    <hr>
+    <h3>Lista de Productos</h3>
+    <div id="productList" class="product-list">
+    </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/realTimeProducts.js"></script>

@@ -1,0 +1,63 @@
+<div style="max-width: 600px; margin: 0 auto; background-color: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+    <a href="/products" style="display: inline-block; margin-bottom: 20px; color: #007bff; text-decoration: none; font-weight: bold;">← Volver al catálogo</a>
+
+    <h2>{{product.title}}</h2>
+    <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+
+    <div style="display: flex; flex-direction: column; gap: 12px; font-size: 1.1rem;">
+        <p><strong>Descripción:</strong> {{product.description}}</p>
+        <p><strong>Categoría:</strong> {{product.category}}</p>
+        <p><strong>Código:</strong> {{product.code}}</p>
+        <p><strong>Stock disponible:</strong> {{product.stock}} unidades</p>
+        <p style="font-size: 1.4rem; color: #28a745; font-weight: bold; margin-top: 10px;">Precio: ${{product.price}}</p>
+    </div>
+
+    <div style="margin-top: 30px;">
+        <button onclick="addToCart('{{product._id}}')" style="width: 100%; padding: 12px; font-size: 1.1rem; font-weight: bold;">Agregar al Carrito ➕</button>
+    </div>
+</div>
+
+<script>
+    // Obtener o crear un carrito en localStorage
+    async function getOrCreateCartId() {
+        let cartId = localStorage.getItem('cartId');
+        if (!cartId) {
+            try {
+                const response = await fetch('/api/carts', { method: 'POST' });
+                const data = await response.json();
+                if (data.status === 'success') {
+                    cartId = data.payload._id;
+                    localStorage.setItem('cartId', cartId);
+                }
+            } catch (error) {
+                console.error('Error al crear el carrito:', error);
+            }
+        }
+        return cartId;
+    }
+
+    // Agregar producto al carrito
+    async function addToCart(productId) {
+        const cartId = await getOrCreateCartId();
+        if (!cartId) {
+            alert('No se pudo obtener o crear un carrito.');
+            return;
+        }
+
+        try {
+            const response = await fetch(`/api/carts/${cartId}/products/${productId}`, {
+                method: 'POST'
+            });
+            const data = await response.json();
+
+            if (data.status === 'success') {
+                alert('¡Producto agregado al carrito con éxito!');
+            } else {
+                alert('Error al agregar el producto: ' + data.error);
+            }
+        } catch (error) {
+            console.error('Error al agregar al carrito:', error);
+            alert('Error al conectar con el servidor.');
+        }
+    }
+</script>

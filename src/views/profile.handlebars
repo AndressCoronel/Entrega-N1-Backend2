@@ -1,0 +1,57 @@
+<div class="profile-container">
+    <div class="profile-header">
+        <div class="profile-avatar">
+            {{substring user.first_name 0 1}}{{substring user.last_name 0 1}}
+        </div>
+        <h2>¡Bienvenido, {{user.first_name}}!</h2>
+        <span class="badge badge-role">{{user.role}}</span>
+    </div>
+    <div class="profile-details">
+        <div class="detail-card">
+            <h3>Detalles de la Cuenta</h3>
+            <div class="detail-item">
+                <span class="label">Nombre completo</span>
+                <span class="value">{{user.first_name}} {{user.last_name}}</span>
+            </div>
+            <div class="detail-item">
+                <span class="label">Email</span>
+                <span class="value">{{user.email}}</span>
+            </div>
+            <div class="detail-item">
+                <span class="label">Edad</span>
+                <span class="value">{{user.age}} años</span>
+            </div>
+        </div>
+        <div class="detail-card">
+            <h3>Carrito Asociado</h3>
+            <div class="detail-item">
+                <span class="label">ID de Carrito</span>
+                <span class="value text-truncate">{{user.cart._id}}</span>
+            </div>
+            <div class="detail-item">
+                <span class="label">Productos Totales</span>
+                <span class="value">{{user.cart.products.length}}</span>
+            </div>
+            <a href="/carts/{{user.cart._id}}" class="btn btn-secondary">Ver Carrito</a>
+        </div>
+    </div>
+    <div class="profile-actions">
+        <button id="logoutBtn" class="btn btn-danger">Cerrar Sesión</button>
+    </div>
+</div>
+
+<script>
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+        try {
+            const response = await fetch('/api/sessions/logout', {
+                method: 'POST'
+            });
+            const result = await response.json();
+            if (result.status === 'success') {
+                window.location.href = '/login';
+            }
+        } catch (error) {
+            console.error('Error al cerrar sesión:', error);
+        }
+    });
+</script>
